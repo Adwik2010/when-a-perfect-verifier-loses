@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small\sffamily]
+\node[anchor=west,font=\footnotesize\sffamily\bfseries,text=ink] at (0,0.45) {Initial proposal};
+\node[font=\footnotesize\sffamily\bfseries,text=ink] at (4.25,0.45) {Controls 1--14};
+\node[font=\footnotesize\sffamily\bfseries,text=ink] at (9.05,0.45) {Controls 15--28};
+\draw[densely dashed,grid,thick] (6.35,0.18)--(6.35,-2.92);
+\foreach \yy/\plan/\endname/\col/\descr in
+ {0/P/P_F/sea/Top plan,-.69/Q/Q_F/sea/Runner-up,-1.53/W/W_F/ink/Wider plan,-2.35/W/W_K/rust/Wider plan}{
+  \node[anchor=west,text=\col] at (0,\yy-.14) {\descr};
+  \draw[\col,line width=1.2pt,-{Latex[length=1.8mm]}] (2.45,\yy-.14)--(6.25,\yy-.14);
+  \filldraw[fill=white,draw=\col,line width=1pt] (6.35,\yy-.14) circle (1.4pt);
+  \draw[\col,line width=1.2pt,-{Latex[length=1.8mm]}] (6.45,\yy-.14)--(11.45,\yy-.14);
+  \node[fill=white,text=\col,inner sep=2pt] at (4.25,\yy-.14) {Start $\plan$};
+  \node[anchor=west,text=\col] at (11.55,\yy-.14) {$\endname$};}
+\foreach \yy in {0,-.69,-1.53}
+  \node[inner sep=2pt,fill=white] at (9.05,\yy-.14) {Replan from new state};
+\node[inner sep=2pt,fill=white,text=rust] at (9.05,-2.49) {Finish original plan};
+\draw[grid] (0,-1.24)--(12.52,-1.24);
+\end{tikzpicture}

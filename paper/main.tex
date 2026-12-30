@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,microtype,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{url}
+\definecolor{sea}{HTML}{006B63}
+\definecolor{rust}{HTML}{A13E1F}
+\definecolor{ink}{HTML}{203A4D}
+\definecolor{grid}{HTML}{CCD8DE}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={When a Perfect Verifier Loses to the Original Plan},
+  pdfauthor={},pdfsubject={UniWorld research draft, ICLR 2027}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+
+% Keep the conference typography and anonymous line ruler. No review is in progress.
+\makeatletter
+\patchcmd{\@maketitle}{Paper under double-blind review}
+  {Anonymous research draft}{}{\errmessage{Status mismatch}}
+\makeatother
+\title{When a Perfect Verifier Loses\\to the Original Plan}
+\author{Anonymous authors}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pp}{\text{ pp}}
+\newcommand{\sfhead}[1]{\textsf{\textbf{#1}}}
+\newcommand{\tabnote}[1]{\par{\small #1\par}}
+
+\begin{document}
+\maketitle
+\lhead{UniWorld Workshop at ICLR 2027}
+\rhead{Research draft}
+\begin{abstract}
+A verifier can rescue a failed plan only relative to a specified alternative. We study a controller that chooses between two finalists and must replan halfway through execution. Across 10,240 paired MetaWorld starts, we compare the ideal verifier with a wider planner that either replans or finishes its original trajectory. The estimated advantage changes sign on three of four tasks. Simultaneous confidence intervals establish a reversal on two. On Button Press, the same hindsight choice gains 6.45 percentage points against forced replacement and loses 1.10 against uninterrupted execution. All 280 apparent rescues already succeed under the latter policy. The restriction matters. Letting hindsight also choose the continuation eliminates all 48 failures of the restricted oracle. Under disturbed controls, a scorer trained at the midpoint beats uninterrupted execution by 8.27 points on Button Press. A separate test on Push-T and MetaWorld finds no consistent advantage from independently trained verifier features after balancing model identity. These results motivate evaluating the continuation and the verifier together.
+\end{abstract}
+
+\section{Introduction}
+A robot selects a plan, executes its first half and observes the result. At that point it can finish what it started or discard the remaining actions and search again. Suppose that a second model could have identified a better initial plan. How much of that apparent opportunity would remain if the robot had simply finished the plan it already had?
+
+This distinction arose in a study of shared representations. A planner and a verifier that reuse learned features might overlook the same errors. A less accurate verifier trained separately could then catch consequential mistakes. In our first Push-T comparison, a separately trained checker achieved 28 more successes in 768 starts than a checker sharing the planner's features. But the winning checker was also more accurate. It continued winning when we changed the planner so that it shared features with the winner. Balancing model roles reduced the apparent advantage of separation.
+
+A second question proved more consequential. Before comparing checkers, can \emph{any} checker restricted to two finalists outperform an executable alternative? The answer depends on what happens after the initial choice. We hold fixed the two trajectories available to an ideal checker, including their continuation, and change only the policy used to value its decisions. This gives a paired test of whether the same upper bound lies above one baseline and below another.
+
+We report the initial negative result, a fresh test of this reversal, and two controls that change its interpretation. One lets a planner retain its existing trajectory. The other changes the scoring policy while keeping the executable actions fixed. Together they delimit when an apparent opportunity to improve verification reflects a weakness in the continuation.
+
+\input{audit}
+\input{experiments}
+\input{results}
+\input{discussion}
+\input{backmatter}
+\end{document}

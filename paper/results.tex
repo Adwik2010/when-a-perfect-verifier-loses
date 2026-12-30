@@ -1,0 +1,35 @@
+\section{The same ideal pair can win and lose}
+\label{sec:sign}
+
+\paragraph{Intervention.}
+From each of 10,240 new starts we sample one of the task's 32 fitted planners uniformly. The first 14 actions are identical across continuation rules for a given initial plan. At the midpoint, $K$ keeps the 14 remaining actions. Rule $F$ ranks 24 fresh 28-step proposals using the original model and executes the first 14 controls of its winner. Rule $R$ ranks the first 23 fresh proposals and the incumbent tail, extended for scoring by repeating its last action. All episodes use 28 post-approach controls. We evaluate each distinct $P,Q,W$ path from the appropriate simulator state.
+
+\begin{figure}[ht]
+\centering
+\input{forest}
+\caption{The same oracle $O_F$ compared with forced replacement $W_F$ (circles) and finishing $W_K$ (squares). Bars are simultaneous 95\% paired limits over 20 contrasts. The two signs are resolved on Reach and Button Press. The upper limit on Drawer Open against keeping is $+0.03$ points.}
+\label{fig:sign}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Success counts and the overlap of apparent rescues with uninterrupted success. The last column counts the starts with $W_K=1$ among those with $O_F=1$ and $W_F=0$. The flexible oracle $O_*$ may also keep either finalist's tail. That comparison is exploratory.}
+\label{tab:sign}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Task & Starts & $W_F$ & $W_K$ & $O_F$ & $O_K$ & $O_*$ & Overlap\\
+\midrule
+Reach & 2,048 & 1,909 & 2,041 & 2,000 & 2,031 & 2,043 & 111/112\\
+Push & 2,048 & 1,918 & 1,949 & 1,951 & 1,965 & 1,986 & 36/46\\
+Drawer Open & 2,048 & 1,929 & 2,048 & 2,031 & 2,048 & 2,048 & 107/107\\
+Button Press & 4,096 & 3,784 & 4,093 & 4,048 & 4,094 & 4,096 & 280/280\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{The reference changes the sign.}
+On Button Press, $O_F$ wins 280 times and loses 16 against $W_F$, gaining $6.45$ points $[4.81,8.05]$. Against $W_K$ it wins twice and loses 47 times, a difference of $-1.10$ points $[-1.79,-0.40]$. On Reach the corresponding differences are $+4.44$ $[2.02,6.82]$ and $-2.00$ $[-3.43,-0.55]$. Push and Drawer Open do not clear both sign tests (Figure~\ref{fig:sign}). No lower limit for the gain against $W_F$ exceeds the five-point practical threshold used in the initial study.
+
+\paragraph{What the ideal choice cannot do.}
+Keeping $W$ solves all 280 apparent Button rescues. Such overlap is unsurprising when $W_K$ fails only three times. The signed contrasts account for losses as well. When the oracle can choose the continuation, a kept finalist succeeds in every one of the 48 cases where both replaced finalists fail (Table~\ref{tab:sign}). The deficit disappears. This result concerns the cost of a compulsory second decision for a specific controller.

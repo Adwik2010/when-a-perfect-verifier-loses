@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=.61cm,y=.70cm,font=\small\sffamily]
+\foreach \x in {-4,-2,0,2,4,6,8}{
+ \draw[grid] (\x,.1)--(\x,4.32);
+ \node[below,font=\footnotesize\sffamily] at (\x,.12) {\x};}
+\draw[ink,thick] (0,.1)--(0,4.32);
+\foreach \y/\task in {3.85/Reach,2.78/Push,1.71/Drawer Open,.64/Button Press}
+ \node[anchor=east] at (-4.22,\y) {\task};
+\foreach \y/\a/\b/\x/\value in
+{4.04/2.02/6.82/4.44/+4.44,2.97/-.09/3.29/1.61/+1.61,1.9/2.94/6.97/4.98/+4.98,.83/4.81/8.05/6.45/+6.45}{
+ \draw[sea,line width=1.1pt] (\a,\y)--(\b,\y);
+ \foreach \z in {\a,\b} \draw[sea] (\z,\y-.075)--(\z,\y+.075);
+ \fill[sea] (\x,\y) circle (2.35pt);
+ \node[anchor=east,text=sea] at (10.62,\y-.19) {$\value$};}
+\foreach \y/\a/\b/\x/\value in
+{3.66/-3.43/-.55/-2/-2.00,2.59/-1.89/2.08/.10/+0.10,1.52/-1.70/.03/-.83/-0.83,.45/-1.79/-.40/-1.10}{
+ \draw[rust,line width=1.1pt] (\a,\y)--(\b,\y);
+ \foreach \z in {\a,\b} \draw[rust] (\z,\y-.075)--(\z,\y+.075);
+ \fill[rust] (\x-.115,\y-.10) rectangle (\x+.115,\y+.10);
+ \node[anchor=east,text=rust] at (12.75,\y+.19) {$\value$};}
+\node[text=sea,anchor=east,font=\footnotesize\sffamily\bfseries] at (10.62,4.65) {Fresh};
+\node[text=rust,anchor=east,font=\footnotesize\sffamily\bfseries] at (12.75,4.65) {Keep};
+\node[font=\footnotesize\sffamily] at (2,-.83) {Ideal pair minus reference (percentage points)};
+\end{tikzpicture}

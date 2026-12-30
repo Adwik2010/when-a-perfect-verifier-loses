@@ -1,0 +1,4 @@
+# Preserve bytes for the recorded protocol and software hashes.
+* -text
+*.pdf binary
+*.npz binary

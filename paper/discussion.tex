@@ -1,0 +1,134 @@
+\subsection{Offering the old plan is different from finishing it}
+\label{sec:retain}
+
+Two practical alternatives are to offer the existing plan to the scorer and to use a trained verifier in place of the oracle. Table~\ref{tab:retain} reports both. The extra comparison with 23 fresh proposals isolates the effect of including the old tail from the effect of removing proposal 24. We planned the 23-proposal control as a sensitivity check and examined its gains and losses descriptively.
+
+\begin{table}[ht]
+\centering
+\caption{Midpoint options after $W$ (left) and initial selection with forced replacement (right). Counts are successes on the same starts as Table~\ref{tab:sign}. A checker's readout is distinct from the planner's even when both feature layers are shared. Here the separate checker is the paired counterpart using the other image encoder.}
+\label{tab:retain}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrcrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Midpoint candidates after $W$} && \multicolumn{3}{c}{Choice between $P$ and $Q$}\\
+\cmidrule{2-4}\cmidrule{6-8}
+Task & 24 fresh & 23 fresh & 23 + tail && Shared & Sibling & Separate\\
+\midrule
+Reach & 1,909 & 1,911 & 1,940 && 1,904 & 1,902 & 1,907\\
+Push & 1,918 & 1,921 & 1,919 && 1,906 & 1,915 & 1,912\\
+Drawer Open & 1,929 & 1,928 & 1,929 && 1,939 & 1,940 & 1,944\\
+Button Press & 3,784 & 3,791 & 3,791 && 3,807 & 3,801 & 3,807\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On Button, the original scorer chooses the incumbent in 370 starts. Adding it to the same 23 fresh candidates changes zero binary outcomes. Dropping the 24th proposal accounts for all 13 gains and six losses. On Reach, adding the incumbent to 23 options wins 30 times and loses once. In neither case does the resulting policy reach the success count of keeping $W$. Padding the old tail with zeros instead of repeating its last action reduces its selection count from 370 to zero on Button. The padding only enters the scorer. It cannot change what executing that tail would do.
+
+In a retrospective check, at least one of the 24 fresh options after $W$ succeeds on every Button start. None succeeds before the second decision, yet the scorer misses 312 opportunities. The ideal margin of 264 successes against $W_F$ on Button falls to 23 for either the shared or the separate checker. On Reach, all three learned checkers trail $W_F$. The oracle quantifies room to improve under a constraint. Whether a checker can identify the better plan using the information available at the time is a separate empirical question.
+
+\section{When does replanning help?}
+\label{sec:midpoint}
+
+The reference that wins in Section~\ref{sec:sign} is nearly perfect. It also has a structural advantage. Before clipping, opposite deviations of the 28-step proposal waveform cancel. Replanning restarts the waveform midway. The Button generator ignores the observed state even though the model sees it. Moreover, the original model was trained at the initial decision to predict a 28-control outcome. At the midpoint it ranks plans of which only 14 controls execute.
+
+\paragraph{Changing the proposal law.}
+On Push and Button, we introduce a hidden persistent three-axis command offset, drawn independently per axis from a centered normal with standard deviation 0.12. The draw is shared across branches of a start. We compare the original coherent waveform with a variant that independently redraws the sinusoidal coefficients for the second half. This preserves the base command and the marginal command distribution at each step. The initial planner scores each complete proposal under its own law, so the first choice may also change.
+
+For each task we train a new predictor on 512 independent midpoint starts under this disturbance. It scores the remaining 14 controls. We use 1,024 fresh test starts per task, paired across the two waveforms. The midpoint policy ranks 24 newly generated second halves. Initial planners are randomized within the first quartet, and the new midpoint scorer is fixed. Under both waveforms, replacing the tail now produces more successes than keeping it on both tasks (Table~\ref{tab:wave}). Three of four simultaneous intervals exclude zero. On coherent Push, replacement gains $4.10$ points $[-1.31,9.45]$. The paired difference in the advantage of keeping, coherent minus independent, is $+4.98$ points $[1.78,8.18]$ on Push and $+0.88$ $[-1.19,2.95]$ on Button. These approximate paired $t$ intervals adjust for the two task contrasts.
+
+\begin{table}[ht]
+\centering
+\caption{Disturbed execution with a scorer trained at the midpoint. Successes out of 1,024. Replacement uses the fresh second halves of waveforms. The last column has the same definition as in Table~\ref{tab:sign}. Fewer of the apparent rescues are already solved by keeping the plan.}
+\label{tab:wave}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Task & Wave & Keep & Replace & Ideal & Shared & Separate & Overlap\\
+\midrule
+Push & Coherent & 795 & 837 & 887 & 834 & 836 & 25/61\\
+Push & Independent & 733 & 826 & 884 & 828 & 836 & 17/67\\
+Button & Coherent & 909 & 993 & 1,009 & 982 & 983 & 1/21\\
+Button & Independent & 894 & 987 & 1,009 & 980 & 978 & 0/23\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Holding the executable candidates fixed.}
+The preceding study changes several factors at once. We therefore run a final test with 1,536 additional starts per task, each under both zero and 0.12 offset scales. After the first 14 actions of $W$, the original model $J$ ranks 24 fresh 28-step proposals. The midpoint model $M$ scores the first 14 actions of those very same proposals. The chosen prefix is the only part that executes. Both scorers receive the same observation. The other policy finishes $W$.
+
+\begin{table}[ht]
+\centering
+\caption{Same executable candidates, different scorers. Success counts out of 1,536 per row. The last column gives percentage-point changes with simultaneous 95\% limits over 12 contrasts. The midpoint model was trained with offsets and remains fixed in the clean test.}
+\label{tab:swap}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Task & Offset SD & Keep & Original $J$ & Midpoint $M$ & $M-J$ [interval]\\
+\midrule
+Push & 0 & 1,465 & 1,440 & 1,379 & $-3.97\;[-7.17,-0.73]$\\
+Push & 0.12 & 1,178 & 1,200 & 1,221 & $+1.37\;[-2.81,5.53]$\\
+Button & 0 & 1,536 & 1,414 & 1,536 & $+7.94\;[5.53,10.28]$\\
+Button & 0.12 & 1,359 & 1,264 & 1,486 & $+14.45\;[10.89,17.87]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On clean Button, $M$ eliminates all 122 failures of $J$ and ties uninterrupted execution. On disturbed Button it also beats keeping $W$ by 134 wins against seven losses, a gain of $8.27$ points $[5.39,11.05]$. On clean Push, the same score substitution loses 61 net successes against $J$. This intervention identifies the effect of exchanging complete scoring procedures on identical executable options. Training distribution, target horizon and weights change together.
+
+\section{Do shared features predict shared failures?}
+\label{sec:roles}
+
+\paragraph{Following the checker across roles.}
+The initial open-loop study used 768 test starts per task. In the first Push-T fit, checker 0 and planner 0 share action features. Checker 0 rescues 54 failures of the planner and spoils 36 successes. Separate checker 2 rescues 84 and spoils 38. It wins 300 to 272, but also has lower mean squared error on the common bank, 0.11465 versus 0.12031. With planners 0, 1, 2 and 3, the advantage of checker 2 over checker 0 is respectively 28, 16, 11 and 25 successes. In the third comparison checker 2 itself shares the planner's features. The outcome follows checker identity even as its sharing status changes.
+
+Averaging the opposite assignments of planners 0 and 2 leaves $(28-11)/2=8.5$ successes for separation in that fit and 1.75 averaged over eight fits. This two-model swap is exploratory. None of the five prespecified comparisons of checkers 2 and 0 for planner 0 in the first fit showed a less accurate independent winner. That pattern occurred in eight of 35 additional, dependent task-by-fit comparisons.
+
+\begin{table}[ht]
+\centering
+\caption{Balanced use of each fitted planner and checker. Changes in success rate in percentage points. The first change replaces action features and their readout. The second also changes the image encoder. Intervals average over all eight fits within each start and adjust for ten comparisons.}
+\label{tab:rot}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Task & Sibling minus shared & Separate minus sibling\\
+\midrule
+Push-T & $+0.04\;[-0.52,0.60]$ & $+0.13\;[-0.36,0.62]$\\
+Reach & $+0.08\;[-0.03,0.19]$ & $+0.02\;[-0.04,0.09]$\\
+Push & $+0.10\;[-0.06,0.26]$ & $+0.04\;[-0.07,0.15]$\\
+Drawer Open & 0.00 (no variation) & 0.00 (no variation)\\
+Button Press & $+0.02\;[-0.02,0.07]$ & $-0.01\;[-0.02,0.01]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Balancing the full quartet.}
+For each fit we rotate all four planner roles, pairing each with itself, its sibling, or a uniform draw from the two checkers with the other image encoder. Every fitted checker has the same marginal weight across conditions. On Push-T the corresponding success rates are 37.45\%, 37.49\% and 37.62\%. Table~\ref{tab:rot} gives approximate paired $t$ intervals over starts. No contrast resolves an advantage. Zero sample variance on Drawer leaves rare outcomes unmeasured.
+
+\paragraph{Matching ordinary errors.}
+The intervention changes error dependence along with the model. We next ask how much variation in reuse remains after matching three common summaries of errors. We optimize two distributions over planner--checker pairs with identical uniform marginals. Their expected pooled residual correlation, within-start residual correlation and frequency of joint strict ordering errors must match on calibration data. The objective is the largest difference in probability of assigning the exact same predictor (Appendix~\ref{app:matching}).
+
+On Push-T, the mean feasible difference is 17.86 points, compared with 77.47 points for a cyclic reassignment control. The corresponding mean test success difference in the reuse comparison is $+0.07$ points. The limited range of comparable assignments constrains the question that the data can answer. Calibration moments drift on test and need not describe the errors on selected finalists. These comparisons neither establish equivalence nor isolate a causal effect of representation sharing beyond error dependence.
+
+\section{Can a pilot rule out a useful verifier?}
+\label{sec:screen}
+
+We tested a rule for deciding whether to fit more predictors. On 512 calibration starts, if the simultaneous upper limit for the ideal pair relative to widening falls below five percentage points, choose widening. Otherwise validate the full menu directly. Five points means one additional success per twenty decisions. We chose this threshold without estimating deployment utility. Direct validation uses the same outcomes of $P,Q,W$ for every checker on that pair. Training all models for evaluation makes the proposed savings counterfactual.
+
+In the two reserved tasks the rule tied both direct validation and always widening under a 25\,ms deadline. Untimed widening succeeded on all 768 test starts in both tasks. A cheaper screen using only the failure rate of the wider planner would already have ruled out the target improvement on both. Across five tasks only MetaWorld Push needed the paired comparison to do so. None of eight additional settings with control disturbances supported skipping training. Appendix~\ref{app:gate} gives the costs, negative results and conditions under which a failure-first test saves executions.
+
+\section{Related work}
+
+\paragraph{Diversity and oversight.}
+Ensemble diversity measures summarize dependence between predictors \citep{kuncheva2003diversity}. Correlated mistakes can also compromise oversight \citep{goel2025great}. In plan verification, the planner chooses which examples the verifier sees. Even when each model has the same marginal frequency, the opportunity to rescue a decision varies with this selection. We measure binary outcomes on the actual shortlist and retain a separate executable baseline.
+
+\paragraph{Candidate selection and planning budgets.}
+Paired candidate rollouts, hindsight ceilings and checks of simulator fidelity appear in \citet{liu2026search}. \citet{yuan2026beyond} evaluate a first choice under a common continuation. \citet{liu2026criticjepa} study world models as rankers of proposals. \citet{iyengar2026sample} consider allocating computation between sampling and verification. SufficientPlan pairs reduced and full search to choose a budget within a tolerance \citep{li2026sufficientplan}. \citet{chen2026planning} show that hindsight across budgets can tie a cheaper fixed solve. Here we keep the same ideal choice and use two references to test whether its advantage reverses sign.
+
+\paragraph{Reusing a plan.}
+AdaReP can execute an existing suffix \citep{cheng2026adarep}. Both iCEM and pico-WAM carry earlier plans into subsequent search \citep{pinneri2021icem,pandya2026pico}. Retaining candidates, executing a suffix and warm-starting an optimizer are distinct choices. Warm starts can also reproduce a stalled plan \citep{lee2026stall}. Our experiments compare the first two choices and show why the count of other candidates must be held fixed when interpreting retention.
+
+\section{Limitations and conclusion}
+
+Our positive sign tests concern a controller that has to replace its plan, uses a model trained on initial states to score midpoint proposals, and executes only half of the predicted horizon. Both successful reversals occur near ceiling for uninterrupted execution. A scripted approach and state-informed proposal generator limit transfer to end-to-end visual control. The paired intervals describe starts in these simulators. They cannot establish how often the effect occurs in new tasks or independently collected training sets. The small released-model probe in Appendix~\ref{app:released} also cannot establish that sharing a backbone causes verification failures.
+
+A useful audit begins with four executions per start, reusing identical paths when possible. Run both finalists under the stipulated continuation. Run the wider winner under that continuation and uninterrupted. Report gains and losses against both references and repeat the comparison with a learned checker. Changing only the reference reversed the estimated advantage on three tasks. Simultaneous intervals established both signs on two. On disturbed Button Press, changing the scorer made replacing the plan preferable. A decision about sharing representations is interpretable only after the competing control policies are explicit.

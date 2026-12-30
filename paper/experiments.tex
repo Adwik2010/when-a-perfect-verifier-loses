@@ -1,0 +1,35 @@
+\section{Experimental design}
+\label{sec:design}
+
+\paragraph{Tasks and proposal source.}
+Push-T requires moving a T-shaped object to a target pose \citep{chi2023diffusion}. From reset, our sampler proposes up to 42 position commands using contact geometry and perturbed paths. We also use Reach, Push, Drawer Open and Button Press from MetaWorld \citep{yu2020metaworld}. A common scripted approach uses 14, 38, 35 and 32 steps respectively. We score any native success during the \emph{next} 28 controls. Success during the approach is excluded. A proposal is a constant command plus one sinusoidal cycle, with random coefficients and clipping. The generator can use task geometry. The scorer receives an image, proprioception, the goal and the proposed actions. These tests address choice among supplied plans in simulation.
+
+\paragraph{Controlled predictors.}
+Each task has a separate bank of 512 training starts with eight plans per start. On the first 320 starts, two image encoders learn to predict the observed state from $16\times16$ RGB inputs. For each encoder, two multilayer perceptrons use the learned features, proprioception, goal, commands and command differences to predict terminal state, peak quality and binary success. They predict the consequences of the entire sequence in one pass. Separate ridge readouts on disjoint sets of 96 starts each provide planner and verifier scores. Their target is $0.75$ times success plus $0.25$ times peak quality, measured as peak object coverage or peak reward divided by ten.
+
+A quartet contains four action predictors with their associated readouts. A \emph{shared} checker uses the planner's image and action features with its own readout. A \emph{sibling} shares only the image features. A \emph{separate} checker uses the other image encoder and a different action predictor. The fit moves with its readout. Training data, target, architecture and optimizer settings are common. Eight initialization seeds on the same data yield 32 fitted predictors per task. Section~\ref{sec:roles} balances their use in each role.
+
+\paragraph{Study order.}
+An initial allocation test used 512 calibration and 768 test starts per task. Push-T informed development. Reach and Push had engineering pilots. We fixed the decision rule before examining Drawer and Button performance. We trained and calibrated within each task, so the transfer claim concerns the procedure. Feedback tests then suggested that changing the continuation could change the sign of the advantage. We fixed the next design before evaluating it on new starts. Table~\ref{tab:sequence} separates these stages. Local specifications and source hashes record the order. No external preregistration is claimed.
+
+\begin{table}[ht]
+\centering
+\caption{Sequence of evaluations. Counts are new starts per task unless indicated. Repeated branches, models and offsets on a start are paired. The checkpoint probe reuses a subset of the initial test starts.}
+\label{tab:sequence}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Stage & Tasks & Number of starts\\
+\midrule
+Initial plan choice & All five & 512 calibration, 768 test\\
+Two decisions, longer horizon & All five & 256 test\\
+Matched horizon & Four MetaWorld & 2,560 Button, 512 each other\\
+Randomized planner, two baselines & Four MetaWorld & 4,096 Button, 2,048 each other\\
+Waveform and midpoint training & Push and Button & 512 training, 1,024 test\\
+Identical executable actions & Push and Button & 1,536 test\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Paired uncertainty.}
+For a difference of binary outcomes, let $x$ and $y$ count positive and negative discordances among $n$ starts. Both denominators are $n$. We compute two-sided Clopper--Pearson limits for each rate \citep{clopper1934limits} and subtract opposite endpoints. For $m$ planned differences we allocate $0.05/(4m)$ to each tail. The union bound gives conservative simultaneous coverage without independence between the two cells or across contrasts. This assumes independent, identically distributed starts within a condition, conditional on fitted models. Each study has its own family. We make no population inference over tasks or new training sets.

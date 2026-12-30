@@ -1,0 +1,30 @@
+\section{A paired audit of verification opportunity}
+\label{sec:audit}
+
+\paragraph{Plans and continuations.}
+At a common initial state, the planner ranks 16 proposals. Call its top two plans $P$ and $Q$. The wider search returns $W$, the highest-ranked plan in a nested bank of 24. Let $A_c\in\{0,1\}$ denote the realized success of plan $A$ followed by continuation $c$. We use $K$ for completing the chosen plan and $F$ for replacing its remaining actions with a fresh plan. Intervention $F$ uses the observation reached by each branch. The same random draws drive proposal generation across branches. Equal draws need not produce equal actions at different states.
+
+\begin{figure}[ht]
+\centering
+\input{branches}
+\caption{One initial decision, two comparisons. The ideal checker chooses between the two teal paths with hindsight. Its success is identical in both comparisons. Only the reference changes. The lower path completes the wider plan and saves the second model evaluation. Each path uses the same number of control steps.}
+\label{fig:paths}
+\end{figure}
+
+\paragraph{An upper bound with an explicit reference.}
+Let $C_c$ be the success of any selector restricted to $P$ and $Q$ under $c$, and let $B$ be a feasible reference policy's success on the same start. Define $O_c=\max(P_c,Q_c)$. Pointwise,
+\begin{align}
+ C_c-B &\leq O_c-B = X_c(B)-Y_c(B) \leq X_c(B) \leq 1-B, \label{eq:bound}\\
+ X_c(B)&=\ind\{O_c=1,B=0\},\qquad Y_c(B)=\ind\{O_c=0,B=1\}. \nonumber
+\end{align}
+Thus $\Delta_c(B)=\E[O_c-B]$ bounds the mean advantage of every such selector. This argument allows dependent candidates and arbitrary shared training information. It requires a common outcome definition and a valid joint replay. The value of the maximum depends on the coupling of randomness across potential trajectories. The ideal selector has access to their outcomes. It is an upper bound on what a learned verifier can achieve.
+
+\paragraph{Changing the reference.}
+A large value of $\Delta_F(W_F)$ can arise because replacement damages $W$. In fact,
+\begin{equation}
+ \Delta_F(W_K) = \Delta_F(W_F) - \E[W_K-W_F]. \label{eq:price}
+\end{equation}
+We test for a positive lower confidence limit on the first comparison with $W_F$ and a negative upper limit against $W_K$. In that case even perfect first-stage selection under $F$ loses in expectation to executing $W$ without replacement. This is a comparison under a maximum compute budget. Keeping the original plan is cheaper. It also respects the same physical horizon.
+
+\paragraph{Where the bound stops.}
+If a checker can decide whether to replace the tail, the relevant hindsight ceiling expands to $\max(P_F,Q_F,P_K,Q_K)$ for these two options. A sign reversal for $O_F$ does not imply a reversal for this larger policy class. Both ceilings can be computed from paired simulator records.

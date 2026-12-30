@@ -1,0 +1,139 @@
+\section{Training and balanced comparisons}
+\label{app:matching}
+
+\paragraph{Data and models.}
+We use Gym Push-T and the v3 MetaWorld environments \citep{cadene2026gympusht,mclean2025metaworld}. Index Push-T, Reach, Push, Drawer Open and Button Press by $i=0,\ldots,4$. Training, calibration and test reset seeds start at $900000+10000i$ plus offsets 0, 1,000 and 2,000 respectively. The initial allocation comparison uses fit seed 39801. The role analysis adds 39802 through 39808 on the same examples. All outcomes and proposals from one start stay together.
+
+The image and action networks each have two hidden layers with hyperbolic tangent activations. We fit the image network for 35 epochs at width 48, then freeze its features. We train the action predictor for 20 epochs at width 64. Both use Adam with learning rate 0.002 and batches of up to 64 examples. Prediction targets concatenate standardized terminal state, five times peak quality and five times binary success. Planner and verifier ridge regressions on the final hidden features have penalty 4 and unpenalized intercepts. The first uses starts 321--416 and the second 417--512, counting from one.
+
+\paragraph{Role rotation.}
+For planner $i$ in a quartet, its sibling is $i$ with the last binary digit flipped. The separate condition averages the two checkers in the other sibling pair. For each start we average success differences over the four planner roles and eight fits. The ten intervals in Table~\ref{tab:rot} use 767 degrees of freedom and a tail probability of $0.05/20$. This procedure accounts for reuse of starts across fits. It conditions on the training examples and fitted models.
+
+\paragraph{How much can reuse change at fixed error summaries?}
+For each quartet form three $4\times4$ matrices $G_j$ on calibration data. The first contains Pearson correlations between planner and verifier residuals against the common regression target, pooled over 24 proposals per start. The second first subtracts each model's mean residual within each start. Set correlation to zero at zero variance. The third is the fraction of starts where both predictions strictly reverse the target order of the first two proposals. Ties do not count as reversals.
+
+Let $A$ and $B$ be joint probability tables for assigning the two roles, with planners on rows. With $\langle U,V\rangle=\sum_{ik}U_{ik}V_{ik}$, solve
+\begin{align*}
+ \max_{A,B\geq0}\quad &\operatorname{tr}(A-B)\\
+ \text{subject to}\quad
+ & A\mathbf{1}=B\mathbf{1}=A^\top\mathbf{1}=B^\top\mathbf{1}=\tfrac14\mathbf{1},\\
+ &\langle A-B,G_j\rangle=0\qquad (j=1,2,3).
+\end{align*}
+The trace measures the difference in exact reuse. Uniform marginals balance additive model properties, including standalone loss. The constraints match means across assignments. They leave the distribution of errors on the selected pair unrestricted. We transfer the two tables to test starts without reoptimizing. Replacing the identity indicator with a cyclic permutation of checker indices tests whether these constraints also limit an arbitrary pairing. A small optimum leaves little contrast with which to estimate a reuse effect.
+
+\clearpage
+\section{Initial allocation experiment}
+\label{app:gate}
+
+\paragraph{Decision rule.}
+For each task we compare widening to 24 proposals with rescoring the best two of 16. In Table~\ref{tab:pilot}, 18 proposals give the same nominal count of scores as reranking. The oracle chooses the better binary outcome among the two finalists. We estimate its advantage over widening on calibration starts with simultaneous paired limits across the five tasks. The gate chooses $W$ if the upper limit is below five points. Otherwise it uses the direct procedure.
+
+Direct validation maximizes calibration successes, breaking ties in the order $W$, $P$, each of the four verifier readouts, then each of four blends. A blend adds the planner and checker scores on the two finalists. The cheap menu includes $W,P$, the first shared checker and its blend. On Push-T both the gate and direct validation choose the last blend. Choosing the checker by lowest squared error or by lowest residual correlation on the first two unranked proposals per calibration start selects checker 2 and yields 300 test successes. This is more than either method in that task.
+
+\begin{table}[ht]
+\centering
+\caption{Initial experiment. Each test column counts successes out of 768. $U$ is the calibration upper limit in percentage points. The last three columns score late decisions as failures. Earlier test columns ignore the deadline.}
+\label{tab:pilot}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Task & $P$ & 18 & $W$ & Oracle & $U$ & Gate & Direct & Cheap\\
+\midrule
+Push-T & 254 & 255 & 258 & 389 & 22.51 & 271 & 271 & 271\\
+Reach & 759 & 762 & 766 & 763 & 1.48 & 766 & 766 & 766\\
+Push & 726 & 730 & 733 & 735 & 4.25 & 733 & 728 & 733\\
+Drawer Open & 768 & 768 & 768 & 768 & 1.16 & 768 & 768 & 768\\
+Button Press & 767 & 768 & 768 & 768 & 1.59 & 767 & 767 & 767\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Primary comparisons.}
+The four planned contrasts compare the gate with direct validation and with widening on Drawer and Button. The gate chose widening in both tasks. Direct validation also chose widening on Drawer. On Button, direct validation chose a sibling. Against that checker the gate won once and lost once, giving a simultaneous interval of $[-1.03,1.03]$ points. The other three policy comparisons are identities conditional on the selected policies.
+
+\paragraph{Time and computation.}
+We used a Ryzen 9 5900X CPU and timed one start at a time. After two warm-ups we chose the largest of 16, 18, 20 and 24 with empirical 95th percentile at most the 25\,ms budget on 64 timing starts. All tasks qualified at 24. We included rendering, proposal generation, feature reuse, scoring and selection. We excluded simulator reset and execution, the common approach, loading and fitting. The 95th percentiles for $W$ on test starts in table order were 11.33, 4.76, 4.64, 4.72 and 5.78\,ms. Three of 42,240 timed decisions missed the deadline, including one for $W$ on Button. The measurements reflect local machine load.
+
+\paragraph{What does the gate save?}
+Widening alone needs no calibration labels. For a cheaper exploratory screen, first bound the failure rate of $W$. Then, if unresolved, evaluate the finalists when $W$ fails and bound the unconditional rescue rate. Use one-sided tails of $0.05/10$ for these two screens across five tasks. Within each start cache repeated indices and test $P$ before $Q$, stopping at the first success. If a task remains unresolved, complete the outcomes of $P,Q,W$ on every start. Direct and cheap validation alone need only the union of plans chosen by their menus. Counting distinct executed proposals per start, this staged rule uses 3,267 labels across tasks versus 3,935 for the original paired screen, 4,920 for direct validation and 4,114 for the cheap menu. On Push, $W$ fails on 24 of 512 starts. The oracle gains ten and loses four. The failure and rescue upper limits are 7.64 and 4.13 points. We designed the staged rule after seeing the saturation.
+
+\clearpage
+\section{Stress and horizon checks}
+
+\paragraph{Does screening extend beyond nearly solved tasks?}
+For each fresh MetaWorld start we add a fixed hidden Gaussian offset to every three-dimensional translation command after the approach. We pair branches and scales with the same standard normal draw and clip to the action limits. The initial plan runs for 28 steps without replanning. For each condition we use 512 calibration starts, 1,024 additional starts for the extended $W$ screen and 768 test starts. The four upper bounds per condition use tail probability $0.05/32$ across eight conditions. They cover failure at both sample sizes, rescue and signed advantage. We split the signed bound's allowance equally over the two component tails. No screen excludes a five-point gain.
+
+\begin{table}[ht]
+\centering
+\caption{Disturbed execution. Wins and losses compare the oracle with $W$ on the 512 calibration starts. $U$ is the upper limit on signed advantage in points. The two test columns count successes out of 768. A failure to exclude a gain supplies little evidence for training another checker.}
+\label{tab:stress}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Task & Scale & Wins & Losses & $U$ & $W$ & Direct\\
+\midrule
+Reach & 0.12 & 48 & 15 & 13.00 & 635 & 605\\
+      & 0.35 & 44 & 11 & 12.52 & 213 & 203\\
+Push & 0.12 & 45 & 12 & 12.65 & 602 & 602\\
+     & 0.35 & 38 & 11 & 11.12 & 247 & 247\\
+Drawer Open & 0.12 & 28 & 4 & 9.31 & 683 & 686\\
+            & 0.35 & 35 & 0 & 11.08 & 526 & 518\\
+Button Press & 0.12 & 36 & 5 & 11.18 & 671 & 671\\
+             & 0.35 & 60 & 10 & 16.28 & 309 & 309\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{How the continuation hypothesis arose.}
+In the first feedback test, the planner executed 14 controls and then a full new 28-step plan on Button. The oracle succeeded on all 256 starts and $W$ on 236. This comparison changed both the total horizon and the choice of actions relative to the uninterrupted baseline. We selected Button for a follow-up with 2,560 new starts, the same fitted planner and three continuations (Table~\ref{tab:horizon}).
+
+\begin{table}[ht]
+\centering
+\caption{Button Press follow-up. The direct policy selects the initial finalist. Each row applies the indicated continuation to every initial choice. The last column compares oracle and wider planner in points. Intervals cover four contrasts including the difference between the first two $W$ counts.}
+\label{tab:horizon}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+After step 14 & Total steps & $W$ & Oracle & Direct & Oracle advantage\\
+\midrule
+Keep tail & 28 & 2,557 & 2,560 & 2,557 & $0.12\ [-0.21,0.45]$\\
+Replace, execute 14 & 28 & 2,374 & 2,525 & 2,386 & $5.90\ [4.27,7.49]$\\
+Replace, execute 28 & 42 & 2,382 & 2,527 & 2,394 & $5.66\ [4.06,7.23]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The planned test required an upper limit below five points for keeping and a lower limit above five for replacement at equal horizon. It failed the second requirement. Keeping $W$ won 185 times and lost twice against replacing it, a gain of $7.15$ points $[5.51,8.73]$. Of the 157 oracle rescues against replacement, 156 succeeded under uninterrupted $W$. Replacement cost the oracle 35 net successes and $W$ 183. This motivated the two-reference design on fresh starts with randomized planners.
+
+\clearpage
+\section{Further checks and released predictors}
+\label{app:released}
+
+\paragraph{Families of comparisons.}
+For the randomized planner experiment, the five contrasts on each of four tasks are $O_F-W_F$, $O_F-W_K$, $W_R-W_F$, $O_R-W_R$ and $O_R-W_K$. The waveform experiment compares $W_K-W_F$, $O_F-W_F$, $O_F-W_K$ and $W_R-W_F$ for each of two tasks and two proposal laws. The last experiment on identical executable actions compares the two scoring policies against each other and each against keeping over two tasks and two offset scales, giving twelve contrasts. Families are separate because the later designs respond to earlier observations. The studies share fitted models and do not provide independent estimates of training variability.
+
+\paragraph{Released world models.}
+We also tested JEPA-WM and DINO-WM \citep{jepawms,dinowm} on the first 24 initial test starts for each of Push-T, Drawer Open and Button Press. These starts overlap Table~\ref{tab:pilot}. Each model ranks the first four proposals, the other reranks its best two, and we compare with ranking six using the planner alone. We reverse roles on the same candidates. The oracle uses the realized binary outcomes of the first planner's two favorites. Both model families use DINOv2-S/14 visual features.
+
+We minimize mean squared error between the predicted final visual tokens and the goal tokens. We omit a proprioceptive target cost. For Push-T we use a static goal image with the agent at $(64,64)$. For MetaWorld the goal is the final frame from running the stock policy for 160 steps from the same reset. We retain this frame even when the policy fails. This gives the model extra goal information and incurs extra work. Zero padding completes the last five-action group for prediction, taking the model inputs to 45 and 30 controls. Simulation uses up to 42 controls for Push-T and 28 for MetaWorld. Success anywhere in the evaluation window counts.
+
+\begin{table}[ht]
+\centering
+\caption{Released-model probe. Each count is out of 24. Checked uses the opposite model on the two finalists. The oracle refers to the same pair. Time is the median elapsed seconds on CPU for encoding the images and scoring six plans, excluding reference generation, proposals and model loading.}
+\label{tab:released}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Task & Planner & Best of 4 & Best of 6 & Checked & Oracle & Seconds\\
+\midrule
+Push-T & JEPA-WM & 8 & 8 & 8 & 10 & 6.83\\
+       & DINO-WM & 8 & 9 & 9 & 10 & 11.53\\
+Drawer Open & JEPA-WM & 23 & 23 & 24 & 24 & 4.30\\
+            & DINO-WM & 24 & 24 & 24 & 24 & 5.58\\
+Button Press & JEPA-WM & 10 & 11 & 14 & 19 & 4.37\\
+             & DINO-WM & 14 & 10 & 13 & 18 & 5.62\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On Button, reranking improves on widening by three successes in both directions. With DINO-WM planning, reranking also loses one success against the original choice from four. Each exploratory paired interval for reranking versus widening contains zero. For example, the interval for JEPA-WM on Button spans $-23.82$ to $44.36$ points. The probe tests whether the comparison is executable with released models. Its small sample, different inference costs and shared visual backbone prevent attribution of the effect to representation sharing.

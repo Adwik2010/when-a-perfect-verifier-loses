@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/main.pdf
+study/banks/
+study/weights/
+study/fresh/
+study/replay/
+.venv/
+.DS_Store
