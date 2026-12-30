@@ -49,6 +49,6 @@ See the [simulation guide](study/REPLAY.md) for a full run. The archive excludes
 
 ## Manuscript
 
-The PDF is an anonymous research draft formatted for the UniWorld workshop at ICLR 2027. A human provided the motivating question and direction. AI agents designed and implemented experiments, analyzed outcomes, reviewed literature and wrote the draft. The [AI use statement](paper/backmatter.tex) describes that work. This repository makes no claim of submission, acceptance or human peer review.
+The PDF is an anonymous research draft formatted for the UniWorld workshop at ICLR 2027.
 
 [Build the paper](paper/README.md) using the ICLR 2027 template and BibTeX.
